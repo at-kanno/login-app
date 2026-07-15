@@ -2,8 +2,11 @@ import os
 import secrets
 from typing import Any
 
+from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+
+load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
@@ -13,6 +16,17 @@ USERS: dict[str, str] = {
     "demo@example.com": "password123",
     "admin@example.com": "admin123",
 }
+
+
+@app.get("/")
+def index() -> tuple[Any, int]:
+    return jsonify({
+        "message": "Login API server is running.",
+        "endpoints": {
+            "health": "GET /api/health",
+            "login": "POST /api/login",
+        },
+    }), 200
 
 
 @app.get("/api/health")
@@ -39,4 +53,5 @@ def login() -> tuple[Any, int]:
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "1") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug)
