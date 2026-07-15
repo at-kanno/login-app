@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
-import 'home_screen.dart';
+import 'main_menu_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -48,13 +48,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = false);
 
-    if (result.success) {
+    if (result.success && result.userId != null) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => HomeScreen(
+          builder: (_) => MainMenuScreen(
+            userId: result.userId!,
             email: _emailController.text.trim(),
-            userId: result.userId,
-            status: result.status,
           ),
         ),
       );

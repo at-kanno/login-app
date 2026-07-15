@@ -4,6 +4,7 @@ from typing import Any
 
 from flask import Blueprint, jsonify, request
 
+from menu_service import build_main_menu
 from users import check_login, checkPeriod, getStatus, setStage
 
 api_module = Blueprint("api", __name__)
@@ -45,3 +46,27 @@ def login() -> tuple[Any, int]:
         "status": status,
         "message": "Login successful.",
     }), 200
+
+
+@api_module.get("/api/main-menu")
+def main_menu() -> tuple[Any, int]:
+    user_id = request.args.get("user_id", type=int)
+    if not user_id:
+        return jsonify({"message": "user_id is required."}), 400
+
+    status = getStatus(user_id)
+    if status is False:
+        return jsonify({"message": "User not found."}), 404
+
+    return jsonify(build_main_menu(user_id)), 200
+
+
+@api_module.post("/api/logout")
+def logout() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    user_id = data.get("user_id")
+    if not user_id:
+        return jsonify({"message": "user_id is required."}), 400
+
+    setStage(int(user_id), 0)
+    return jsonify({"message": "Logged out."}), 200

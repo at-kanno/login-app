@@ -16,4 +16,6 @@ class ApiConfig {
   }
 
   static String get loginEndpoint => '$baseUrl/api/login';
+  static String get mainMenuEndpoint => '$baseUrl/api/main-menu';
+  static String get logoutEndpoint => '$baseUrl/api/logout';
 }
