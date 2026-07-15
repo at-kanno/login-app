@@ -9,11 +9,15 @@ class AuthResult {
     required this.success,
     this.token,
     this.message,
+    this.userId,
+    this.status,
   });
 
   final bool success;
   final String? token;
   final String? message;
+  final int? userId;
+  final int? status;
 }
 
 class AuthService {
@@ -40,6 +44,8 @@ class AuthService {
           success: true,
           token: body['token'] as String?,
           message: body['message'] as String?,
+          userId: body['user_id'] as int?,
+          status: body['status'] as int?,
         );
       }
 

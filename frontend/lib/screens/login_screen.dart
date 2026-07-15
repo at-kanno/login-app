@@ -51,7 +51,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (result.success) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => HomeScreen(email: _emailController.text.trim()),
+          builder: (_) => HomeScreen(
+            email: _emailController.text.trim(),
+            userId: result.userId,
+            status: result.status,
+          ),
         ),
       );
       return;
@@ -92,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Web, iPhone, and Android',
+                      'ITIL4 — Web, iPhone, and Android',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

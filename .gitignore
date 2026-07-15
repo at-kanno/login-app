@@ -3,6 +3,7 @@ backend/.venv/
 backend/__pycache__/
 backend/*.pyc
 backend/.env
+backend/DEBUG.log
 
 # Flutter / Dart
 frontend/.dart_tool/
