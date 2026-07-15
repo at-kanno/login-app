@@ -1,0 +1,21 @@
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/*.pyc
+backend/.env
+
+# Flutter / Dart
+frontend/.dart_tool/
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.pub-cache/
+frontend/.pub/
+frontend/**/Generated.xcconfig
+frontend/**/flutter_export_environment.sh
+
+# IDE / OS
+.DS_Store
+.idea/
+*.iml
+.vscode/
