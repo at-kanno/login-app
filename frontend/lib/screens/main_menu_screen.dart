@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/main_menu.dart';
+import '../services/exam_service.dart';
 import '../services/menu_service.dart';
+import 'exercise_screen.dart';
 import 'login_screen.dart';
 
 class MainMenuScreen extends StatefulWidget {
@@ -20,6 +22,7 @@ class MainMenuScreen extends StatefulWidget {
 
 class _MainMenuScreenState extends State<MainMenuScreen> {
   final _menuService = MenuService();
+  final _examService = ExamService();
   late Future<MainMenu> _menuFuture;
 
   @override
@@ -49,13 +52,40 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${item.label} will open in a future update (${item.action}, category ${item.category}).',
+    if (item.action != 'makeExam') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This exam type will be added in a future update.'),
         ),
-      ),
-    );
+      );
+      return;
+    }
+
+    try {
+      final session = await _examService.startExam(
+        userId: widget.userId,
+        category: item.category,
+      );
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ExerciseScreen(
+            initialSession: session,
+            email: widget.email,
+          ),
+        ),
+      );
+      await _reloadMenu();
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   Future<void> _onActionTap(MenuAction action) async {

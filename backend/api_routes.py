@@ -5,6 +5,7 @@ from typing import Any
 from flask import Blueprint, jsonify, request
 
 from menu_service import build_main_menu
+from exercise_service import process_exercise, start_exam
 from users import check_login, checkPeriod, getStatus, setStage
 
 api_module = Blueprint("api", __name__)
@@ -70,3 +71,40 @@ def logout() -> tuple[Any, int]:
 
     setStage(int(user_id), 0)
     return jsonify({"message": "Logged out."}), 200
+
+
+@api_module.post("/api/exam/start")
+def exam_start() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    user_id = data.get("user_id")
+    category = data.get("category")
+
+    if not user_id or category is None:
+        return jsonify({"message": "user_id and category are required."}), 400
+
+    try:
+        payload = start_exam(int(user_id), int(category))
+    except PermissionError as exc:
+        return jsonify({"message": str(exc)}), 403
+    except ValueError as exc:
+        return jsonify({"message": str(exc)}), 400
+    except Exception:
+        return jsonify({"message": "Failed to start exam."}), 500
+
+    return jsonify(payload), 200
+
+
+@api_module.post("/api/exam/action")
+def exam_action() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    if not data.get("user_id") or not data.get("exam_id"):
+        return jsonify({"message": "user_id and exam_id are required."}), 400
+
+    try:
+        payload = process_exercise(data)
+    except PermissionError as exc:
+        return jsonify({"message": str(exc)}), 403
+    except Exception:
+        return jsonify({"message": "Failed to process exam action."}), 500
+
+    return jsonify(payload), 200
