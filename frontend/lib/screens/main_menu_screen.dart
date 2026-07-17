@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models/main_menu.dart';
+import '../services/admin_service.dart';
 import '../services/exam_service.dart';
 import '../services/menu_service.dart';
+import 'admin_screen.dart';
 import 'exercise_screen.dart';
 import 'login_screen.dart';
+import 'single_exercise_screen.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({
@@ -23,6 +26,7 @@ class MainMenuScreen extends StatefulWidget {
 class _MainMenuScreenState extends State<MainMenuScreen> {
   final _menuService = MenuService();
   final _examService = ExamService();
+  final _adminService = AdminService();
   late Future<MainMenu> _menuFuture;
 
   @override
@@ -49,6 +53,35 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
+      return;
+    }
+
+    if (item.action == 'makeExam3') {
+      try {
+        final session = await _examService.startSingleExam(
+          userId: widget.userId,
+          category: item.category,
+        );
+        if (!mounted) {
+          return;
+        }
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SingleExerciseScreen(
+              session: session,
+              email: widget.email,
+            ),
+          ),
+        );
+        await _reloadMenu();
+      } catch (error) {
+        if (!mounted) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
       return;
     }
 
@@ -98,6 +131,33 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
         (_) => false,
       );
+      return;
+    }
+
+    if (action.id == 'admin') {
+      try {
+        final home = await _adminService.enterAdmin(widget.userId);
+        if (!mounted) {
+          return;
+        }
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AdminScreen(
+              userId: widget.userId,
+              email: widget.email,
+              initialHome: home,
+            ),
+          ),
+        );
+        await _reloadMenu();
+      } catch (error) {
+        if (!mounted) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
       return;
     }
 
